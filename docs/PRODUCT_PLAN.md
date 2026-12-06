@@ -7,7 +7,7 @@
 - [x] Lock in DEFAI Scope technical stack, design tokens, 4 auto-graphic templates, and 5-tab UI blueprint
 - [x] Initialize `pnpm` TypeScript monorepo (`packages/shared`, `packages/db`, `packages/graphics`, `apps/worker`, `apps/web`)
 - [x] Configure `.env.example`, `.gitignore`, root scripts, and `README.md`
-- [ ] Initialize Git repository, link `origin` to `DEFAI-Scope-news-engine`, and push sequential milestone commits
+- [x] Initialize Git repository, link `origin` to `DEFAI-Scope-news-engine`, and push sequential milestone commits
 
 ## Stage 1 — Database Schema, Persistence & Seed Playbook
 - [x] Author production Supabase PostgreSQL + `pgvector` Drizzle schema (`10` tables + HNSW cosine index)
