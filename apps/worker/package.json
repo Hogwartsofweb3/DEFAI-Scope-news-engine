@@ -1,0 +1,29 @@
+{
+  "name": "@defai/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pipeline": "./src/pipeline.ts",
+    "./coingecko": "./src/stage3-enrich.ts",
+    "./dispatch": "./src/stage4-dispatch.ts",
+    "./style-memory": "./src/style-memory.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "once": "tsx src/index.ts --once",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/pipeline.test.ts"
+  },
+  "dependencies": {
+    "@defai/db": "workspace:*",
+    "@defai/graphics": "workspace:*",
+    "@defai/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
