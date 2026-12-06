@@ -1,0 +1,23 @@
+{
+  "name": "defai-scope-news-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DEFAI Scope Automated News Engine — Sub-30s ingestion, deterministic pre-filtering, live CoinGecko/DeFiLlama enrichment, Satori branded auto-graphics, closed-loop style memory, and dual-mode X dispatch.",
+  "scripts": {
+    "dev:web": "pnpm --filter @defai/web dev",
+    "dev:worker": "pnpm --filter @defai/worker dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @defai/web build",
+    "build:worker": "pnpm --filter @defai/worker build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @defai/db db:generate",
+    "db:push": "pnpm --filter @defai/db db:push",
+    "db:seed": "pnpm --filter @defai/db db:seed",
+    "graphics:demo": "pnpm --filter @defai/graphics demo"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
