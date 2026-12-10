@@ -144,6 +144,60 @@ export interface Draft {
   createdAt: string;
   approvedAt: string | null;
   publishedAt: string | null;
+  /** Optional post-publish performance telemetry */
+  views24h?: number;
+  likes24h?: number;
+  reposts24h?: number;
+  replies24h?: number;
+}
+
+export interface OutlierAlert {
+  id: string;
+  accountHandle: string;
+  postUrl: string;
+  snippet: string;
+  category: string;
+  seenAtAgeMin: number;
+  viewsAtSeen: number;
+  authorBaselineViews: number;
+  multiple: number;
+  forecast24hViews: number;
+  real24hViews: number | null;
+  status: "watching" | "confirmed_hit" | "false_alarm";
+  detectedAt: string;
+}
+
+export interface InterestTopicNode {
+  id: string;
+  topic: string;
+  cluster: string;
+  part: "core" | "related" | "emerging";
+  strengthMultiple: number; // x-axis: post performance vs account normal (1.0x = normal)
+  heatMultiple: number; // y-axis: last 6h story volume vs normal (>1.5x = hot)
+  postCount: number;
+  storiesThisWeek: number;
+  linkedTo: string[];
+}
+
+export interface PerformanceBreakdownRow {
+  label: string;
+  posts: number;
+  avgMultiple: number;
+  avgViews: number;
+  confidence: "high" | "medium" | "low";
+}
+
+export interface PerformanceSummary {
+  totalPublished: number;
+  approvedAsWrittenPct: number;
+  approvedAfterEditPct: number;
+  rejectedPct: number;
+  medianDetectLagSec: number;
+  medianPublishCycleMin: number;
+  byTopic: PerformanceBreakdownRow[];
+  byOpener: PerformanceBreakdownRow[];
+  byFormat: PerformanceBreakdownRow[];
+  bySource: PerformanceBreakdownRow[];
 }
 
 export type FeedbackAction =
@@ -202,6 +256,7 @@ export interface SafetySettings {
   jitterMaxSec: number;
   sameStoryCooldownMin: number;
   nearDuplicateThreshold: number;
+  outlierThresholdMultiple: number;
   dailyLlmBudgetUsd: number;
   llmSpendTodayUsd: number;
   dailyReadBudgetUsd: number;
@@ -233,7 +288,7 @@ export interface AthTierItem {
   name: string;
   currentPrice: number;
   ath: number;
-  athChangePct: number; // negative percentage, e.g. -55.2
+  athChangePct: number;
   marketCap: number;
   image?: string;
 }
@@ -246,12 +301,12 @@ export interface AthTierListPayload {
 }
 
 export interface BreakingHeadlinePayload {
-  opener: string; // e.g. "JUST IN", "BREAKING", "NEW"
+  opener: string;
   headline: string;
   subline?: string;
   category: string;
   timestampLabel: string;
-  flagEmoji?: string; // Always rendered on the right per Mhykhael's rule
+  flagEmoji?: string;
   ticker?: {
     symbol: string;
     price: number;

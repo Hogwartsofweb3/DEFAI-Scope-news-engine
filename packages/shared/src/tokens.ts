@@ -1,25 +1,28 @@
 import type { StyleRule, SafetySettings, Source } from "./types.js";
 
 /**
- * DEFAI Scope Brand Design Tokens
- * Obsidian-purple surfaces, warm gold CTAs, soft lavender metadata, emerald/rose deltas.
+ * Editorial Cream / Off-White Design Tokens
+ * Warm newsroom paper surfaces, crisp white cards, deep charcoal ink, subtle stone borders.
  */
 export const DEFAI_TOKENS = {
   colors: {
-    bgPrimary: "#130B29",
-    bgSecondary: "#1B1035",
-    bgCard: "#251647",
-    bgCardHover: "#2E1C57",
-    borderSubtle: "rgba(167, 139, 250, 0.22)",
-    borderStrong: "rgba(244, 202, 100, 0.45)",
-    gold: "#F4CA64",
-    goldMuted: "rgba(244, 202, 100, 0.16)",
-    lavender: "#D4C4FB",
-    lavenderMuted: "#9B87CC",
-    textPrimary: "#F8F7FC",
-    textSecondary: "#C4B5E8",
-    positive: "#34D399",
-    negative: "#FB7185",
+    bgPrimary: "#FAF7F2",
+    bgSecondary: "#F3EDE2",
+    bgCard: "#FFFFFF",
+    bgCardHover: "#FCFBF8",
+    borderSubtle: "#E5DDD0",
+    borderStrong: "#C8BCAE",
+    accent: "#1A1917",
+    accentMuted: "#EFE8DC",
+    amber: "#B45309",
+    amberBg: "#FEF3C7",
+    textPrimary: "#1A1917",
+    textSecondary: "#57524A",
+    textMuted: "#847D73",
+    positive: "#15803D",
+    positiveBg: "#DCFCE7",
+    negative: "#DC2626",
+    negativeBg: "#FEE2E2",
   },
   fonts: {
     sans: "Plus Jakarta Sans",
@@ -27,12 +30,7 @@ export const DEFAI_TOKENS = {
   },
 } as const;
 
-/**
- * Deterministic DEFAI Scope keyword taxonomy for Stage 2 zero-cost pre-filtering.
- * Items matching these keywords OR a cached CoinGecko ticker/name OR a Tier 1 source pass.
- */
 export const DEFAI_KEYWORDS = [
-  // Core DeFi & AI sectors
   "defi",
   "defai",
   "ai agent",
@@ -73,7 +71,6 @@ export const DEFAI_KEYWORDS = [
   "liquidated",
   "all-time high",
   "ath",
-  // Major protocols & AI labs
   "ethereum",
   "solana",
   "bitcoin",
@@ -100,10 +97,6 @@ export const DEFAI_KEYWORDS = [
   "deepseek",
 ] as const;
 
-/**
- * Default closed-loop style rules seeded directly from Mhykhael's real Coinvo feedback
- * and the DEFAI Scope editorial playbook.
- */
 export const DEFAULT_STYLE_RULES: StyleRule[] = [
   {
     id: "rule-opener-required",
@@ -154,7 +147,7 @@ export const DEFAULT_STYLE_RULES: StyleRule[] = [
     brandId: "defai-scope",
     ruleType: "graphic_layout",
     instruction:
-      "When a graphic includes a country flag, always place the flag on the right side. Never use generic institutional logos in place of branded DEFAI Scope data cards.",
+      "When a graphic includes a country flag, always place the flag on the right side. Never use generic institutional logos in place of branded data cards.",
     active: true,
     sourceFeedbackCount: 5,
     priority: 85,
@@ -166,19 +159,20 @@ export const DEFAULT_SAFETY_SETTINGS: SafetySettings = {
   brandId: "defai-scope",
   brandName: "DEFAI Scope",
   xHandle: "@defaiscope",
-  livePostingEnabled: false, // Safe dry-run by default until user enables live X posting
+  livePostingEnabled: false,
   dailyPostCap: 35,
   postsToday: 0,
   jitterMinSec: 15,
   jitterMaxSec: 90,
   sameStoryCooldownMin: 10,
   nearDuplicateThreshold: 0.8,
+  outlierThresholdMultiple: 3.0,
   dailyLlmBudgetUsd: 2.0,
   llmSpendTodayUsd: 0.0,
   dailyReadBudgetUsd: 1.5,
   readSpendTodayUsd: 0.0,
   telegramAlertsEnabled: true,
-  updatedAt: "2026-12-06T00:00:00.000Z",
+  updatedAt: "2026-12-10T00:00:00.000Z",
 };
 
 export const DEFAULT_SOURCES: Source[] = [

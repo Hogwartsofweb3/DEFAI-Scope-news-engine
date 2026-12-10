@@ -6,7 +6,6 @@ import {
   type TvlMilestonePayload,
 } from "@defai/shared";
 
-// Minimal Satori VDOM helper (no JSX pragma needed in pure TS)
 export interface VNode {
   type: string;
   props: Record<string, unknown>;
@@ -60,14 +59,13 @@ function frameShell(
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: `linear-gradient(135deg, ${C.bgPrimary} 0%, ${C.bgSecondary} 55%, #231347 100%)`,
+        background: `linear-gradient(135deg, ${C.bgPrimary} 0%, ${C.bgSecondary} 100%)`,
         color: C.textPrimary,
         fontFamily: "Plus Jakarta Sans",
         padding: "40px 48px",
         border: `2px solid ${C.borderSubtle}`,
       },
     },
-    // Top brand header
     h(
       "div",
       {
@@ -87,13 +85,13 @@ function frameShell(
               width: "40px",
               height: "40px",
               borderRadius: "10px",
-              background: C.gold,
+              background: C.accent,
               color: C.bgPrimary,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontWeight: 700,
-              fontSize: "20px",
+              fontSize: "19px",
               fontFamily: "JetBrains Mono",
             },
           },
@@ -119,12 +117,12 @@ function frameShell(
             {
               style: {
                 fontSize: "12px",
-                color: C.lavender,
+                color: C.textMuted,
                 letterSpacing: "0.12em",
                 fontFamily: "JetBrains Mono",
               },
             },
-            "AUTOMATED MARKET INTELLIGENCE"
+            "MARKET INTELLIGENCE WIRE"
           )
         )
       ),
@@ -137,9 +135,9 @@ function frameShell(
             style: {
               padding: "8px 16px",
               borderRadius: "999px",
-              background: C.goldMuted,
+              background: C.bgCard,
               border: `1px solid ${C.borderStrong}`,
-              color: C.gold,
+              color: C.textPrimary,
               fontSize: "13px",
               fontWeight: 700,
               fontFamily: "JetBrains Mono",
@@ -152,7 +150,7 @@ function frameShell(
           {
             style: {
               fontSize: "13px",
-              color: C.lavenderMuted,
+              color: C.textMuted,
               fontFamily: "JetBrains Mono",
             },
           },
@@ -160,7 +158,6 @@ function frameShell(
         )
       )
     ),
-    // Main body
     h(
       "div",
       {
@@ -175,7 +172,6 @@ function frameShell(
       },
       body
     ),
-    // Footer
     h(
       "div",
       {
@@ -186,25 +182,22 @@ function frameShell(
           borderTop: `1px solid ${C.borderSubtle}`,
           paddingTop: "16px",
           fontSize: "13px",
-          color: C.lavenderMuted,
+          color: C.textMuted,
           fontFamily: "JetBrains Mono",
         },
       },
       h("span", null, footerNote),
-      h("span", { style: { color: C.gold } }, "x.com/defaiscope")
+      h("span", { style: { color: C.textPrimary, fontWeight: 700 } }, "x.com/defaiscope")
     )
   );
 }
 
-/**
- * Template 1: Distance from ATH Tier List (Live CoinGecko /coins/markets)
- */
 export function buildAthTierListCard(payload: AthTierListPayload): VNode {
-  const tiers: Array<{ label: string; color: string; min: number; max: number }> = [
-    { label: "0% to -35%", color: C.positive, min: -35, max: 10 },
-    { label: "-35% to -60%", color: C.gold, min: -60, max: -35 },
-    { label: "-60% to -80%", color: "#F97316", min: -80, max: -60 },
-    { label: "Below -80%", color: C.negative, min: -100, max: -80 },
+  const tiers: Array<{ label: string; color: string; bg: string; min: number; max: number }> = [
+    { label: "0% to -35%", color: C.positive, bg: C.positiveBg, min: -35, max: 10 },
+    { label: "-35% to -60%", color: C.amber, bg: C.amberBg, min: -60, max: -35 },
+    { label: "-60% to -80%", color: "#C2410C", bg: "#FFEDD5", min: -80, max: -60 },
+    { label: "Below -80%", color: C.negative, bg: C.negativeBg, min: -100, max: -80 },
   ];
 
   const rows = tiers.map((tier) => {
@@ -232,7 +225,7 @@ export function buildAthTierListCard(payload: AthTierListPayload): VNode {
             width: "165px",
             padding: "10px 12px",
             borderRadius: "10px",
-            background: "rgba(19, 11, 41, 0.7)",
+            background: tier.bg,
             borderLeft: `4px solid ${tier.color}`,
             color: tier.color,
             fontSize: "15px",
@@ -263,7 +256,7 @@ export function buildAthTierListCard(payload: AthTierListPayload): VNode {
                     gap: "10px",
                     padding: "8px 14px",
                     borderRadius: "10px",
-                    background: "rgba(19, 11, 41, 0.55)",
+                    background: C.bgPrimary,
                     border: `1px solid ${C.borderSubtle}`,
                   },
                 },
@@ -283,7 +276,7 @@ export function buildAthTierListCard(payload: AthTierListPayload): VNode {
                   {
                     style: {
                       fontSize: "14px",
-                      color: C.lavender,
+                      color: C.textSecondary,
                       fontFamily: "JetBrains Mono",
                     },
                   },
@@ -308,7 +301,7 @@ export function buildAthTierListCard(payload: AthTierListPayload): VNode {
                 "span",
                 {
                   style: {
-                    color: C.lavenderMuted,
+                    color: C.textMuted,
                     fontSize: "14px",
                     fontFamily: "JetBrains Mono",
                   },
@@ -340,9 +333,6 @@ export function buildAthTierListCard(payload: AthTierListPayload): VNode {
   );
 }
 
-/**
- * Template 2: Breaking News Headline Card (Enforces right-side flag placement)
- */
 export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNode {
   const ticker = payload.ticker;
   const deltaColor =
@@ -377,20 +367,14 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
         { style: { display: "flex", flexDirection: "column", gap: "16px", flex: 1 } },
         h(
           "div",
-          {
-            style: {
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-            },
-          },
+          { style: { display: "flex", alignItems: "center", gap: "12px" } },
           h(
             "span",
             {
               style: {
                 padding: "6px 14px",
                 borderRadius: "8px",
-                background: C.gold,
+                background: C.accent,
                 color: C.bgPrimary,
                 fontSize: "15px",
                 fontWeight: 700,
@@ -404,7 +388,7 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
             {
               style: {
                 fontSize: "14px",
-                color: C.lavender,
+                color: C.textMuted,
                 fontFamily: "JetBrains Mono",
               },
             },
@@ -431,7 +415,6 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
             )
           : null
       ),
-      // Editorial rule: Country flag is ALWAYS placed on the right
       payload.flagEmoji
         ? h(
             "div",
@@ -440,7 +423,7 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
                 width: "96px",
                 height: "96px",
                 borderRadius: "18px",
-                background: "rgba(19, 11, 41, 0.65)",
+                background: C.bgPrimary,
                 border: `1px solid ${C.borderSubtle}`,
                 display: "flex",
                 alignItems: "center",
@@ -462,7 +445,7 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
               justifyContent: "space-between",
               padding: "16px 22px",
               borderRadius: "14px",
-              background: "rgba(19, 11, 41, 0.72)",
+              background: C.bgPrimary,
               border: `1px solid ${C.borderSubtle}`,
               fontFamily: "JetBrains Mono",
             },
@@ -472,7 +455,7 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
             { style: { display: "flex", alignItems: "center", gap: "18px" } },
             h(
               "span",
-              { style: { fontSize: "20px", fontWeight: 700, color: C.gold } },
+              { style: { fontSize: "20px", fontWeight: 700, color: C.textPrimary } },
               `$${ticker.symbol.toUpperCase()}`
             ),
             h(
@@ -489,7 +472,7 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
           ticker.marketCap
             ? h(
                 "span",
-                { style: { fontSize: "15px", color: C.lavender } },
+                { style: { fontSize: "15px", color: C.textSecondary } },
                 `MCAP ${fmtUsd(ticker.marketCap)}`
               )
             : null
@@ -500,9 +483,6 @@ export function buildBreakingHeadlineCard(payload: BreakingHeadlinePayload): VNo
   return frameShell("BREAKING WIRE", payload.timestampLabel, body);
 }
 
-/**
- * Template 3: DeFi / AI Sector Movers Card
- */
 export function buildSectorMoversCard(payload: SectorMoversPayload): VNode {
   const sectorColor = payload.sectorChange24h >= 0 ? C.positive : C.negative;
 
@@ -530,7 +510,7 @@ export function buildSectorMoversCard(payload: SectorMoversPayload): VNode {
             style: {
               width: "28px",
               fontSize: "15px",
-              color: C.lavenderMuted,
+              color: C.textMuted,
               fontFamily: "JetBrains Mono",
             },
           },
@@ -553,7 +533,7 @@ export function buildSectorMoversCard(payload: SectorMoversPayload): VNode {
             fontFamily: "JetBrains Mono",
           },
         },
-        h("span", { style: { fontSize: "17px", color: C.lavender } }, `VOL ${fmtUsd(m.volume24h)}`),
+        h("span", { style: { fontSize: "17px", color: C.textMuted } }, `VOL ${fmtUsd(m.volume24h)}`),
         h("span", { style: { fontSize: "19px", fontWeight: 700 } }, fmtUsd(m.price)),
         h(
           "span",
@@ -605,9 +585,6 @@ export function buildSectorMoversCard(payload: SectorMoversPayload): VNode {
   return frameShell("SECTOR ROTATION", payload.timestampLabel, body);
 }
 
-/**
- * Template 4: Protocol / TVL Milestone Card (DeFiLlama + CoinGecko)
- */
 export function buildTvlMilestoneCard(payload: TvlMilestonePayload): VNode {
   const tvlColor = payload.tvlChange24h >= 0 ? C.positive : C.negative;
   const tokColor =
@@ -624,7 +601,7 @@ export function buildTvlMilestoneCard(payload: TvlMilestonePayload): VNode {
           gap: "8px",
           padding: "22px 24px",
           borderRadius: "16px",
-          background: "rgba(19, 11, 41, 0.7)",
+          background: C.bgPrimary,
           border: `1px solid ${C.borderSubtle}`,
         },
       },
@@ -633,7 +610,7 @@ export function buildTvlMilestoneCard(payload: TvlMilestonePayload): VNode {
         {
           style: {
             fontSize: "13px",
-            color: C.lavenderMuted,
+            color: C.textMuted,
             fontFamily: "JetBrains Mono",
             letterSpacing: "0.08em",
           },
@@ -675,7 +652,7 @@ export function buildTvlMilestoneCard(payload: TvlMilestonePayload): VNode {
         {
           style: {
             fontSize: "15px",
-            color: C.gold,
+            color: C.amber,
             fontFamily: "JetBrains Mono",
             fontWeight: 700,
           },
@@ -691,10 +668,10 @@ export function buildTvlMilestoneCard(payload: TvlMilestonePayload): VNode {
     h(
       "div",
       { style: { display: "flex", gap: "16px" } },
-      statBox("TOTAL VALUE LOCKED", fmtUsd(payload.tvlUsd), C.gold),
+      statBox("TOTAL VALUE LOCKED", fmtUsd(payload.tvlUsd), C.textPrimary),
       statBox("24H TVL DELTA", fmtPct(payload.tvlChange24h), tvlColor),
       payload.fees24hUsd
-        ? statBox("24H PROTOCOL FEES", fmtUsd(payload.fees24hUsd), C.lavender)
+        ? statBox("24H PROTOCOL FEES", fmtUsd(payload.fees24hUsd), C.amber)
         : payload.tokenSymbol && payload.tokenPrice !== undefined
           ? statBox(
               `$${payload.tokenSymbol.toUpperCase()} LIVE`,
