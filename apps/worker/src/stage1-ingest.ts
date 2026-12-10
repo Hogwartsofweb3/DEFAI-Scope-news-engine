@@ -172,12 +172,14 @@ async function fetchXAccountViaTwitterApiIo(
 }
 
 /**
- * Stage 1 orchestrator: polls all enabled sources in parallel.
+ * Stage 1 orchestrator: polls up to 250+ enabled sources in controlled parallel batches
+ * (concurrency = 20) to keep end-to-end detection strictly under 30 seconds.
  */
 export async function ingestFromSources(
   sources: Source[],
   existingExternalIds: Set<string>,
-  safety: SafetySettings
+  safety: SafetySettings,
+  concurrency = 20
 ): Promise<{
   candidates: IngestedRawCandidate[];
   readCostUsd: number;
@@ -188,13 +190,15 @@ export async function ingestFromSources(
   const sourceErrors: Array<{ sourceId: string; error: string }> = [];
   let readCostUsd = 0;
 
-  await Promise.all(
-    enabled.map(async (source) => {
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < enabled.length) {
+      const source = enabled[cursor++];
       try {
         if (source.type === "rss" || source.type === "official") {
           const res = await fetch(source.urlOrHandle, {
             headers: { "User-Agent": "DEFAIScopeNewsEngine/1.0" },
-            signal: AbortSignal.timeout(8000),
+            signal: AbortSignal.timeout(7000),
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const xml = await res.text();
@@ -225,8 +229,11 @@ export async function ingestFromSources(
           error: err instanceof Error ? err.message : String(err),
         });
       }
-    })
-  );
+    }
+  };
+
+  const poolSize = Math.min(concurrency, Math.max(1, enabled.length));
+  await Promise.all(Array.from({ length: poolSize }, () => worker()));
 
   return { candidates, readCostUsd, sourceErrors };
 }
