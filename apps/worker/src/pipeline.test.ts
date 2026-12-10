@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_SAFETY_SETTINGS,
+  DEFAULT_SOURCES,
   DEFAULT_STYLE_RULES,
   type CoinCacheEntry,
   type Draft,
@@ -206,4 +207,16 @@ test("Satori graphics engine renders branded DEFAI Scope ATH Tier List PNG", asy
   assert.equal(result.height, 675);
   assert.ok(result.pngBuffer.length > 5000);
   assert.ok(result.dataUrl.startsWith("data:image/png;base64,"));
+});
+
+test("Curated source registry contains all 104 confirmed sources with zero duplicates", () => {
+  assert.equal(DEFAULT_SOURCES.length, 104);
+  const uniqueKeys = new Set(
+    DEFAULT_SOURCES.map((s) => `${s.type}:${s.urlOrHandle.toLowerCase()}`)
+  );
+  assert.equal(uniqueKeys.size, 104);
+  assert.ok(DEFAULT_SOURCES.some((s) => s.urlOrHandle === "DemzDeliver"));
+  assert.ok(DEFAULT_SOURCES.some((s) => s.urlOrHandle === "gurgavin"));
+  assert.ok(DEFAULT_SOURCES.some((s) => s.urlOrHandle === "https://ground.news/rss"));
+  assert.ok(DEFAULT_SOURCES.some((s) => s.urlOrHandle === "https://www.ft.com/rss/home"));
 });
