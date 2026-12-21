@@ -173,7 +173,7 @@ async function fetchSorsaPage(source: Source, key: string): Promise<IngestedRawC
   const posts = new Map<string, TimelinePost>();
   for (const t of data.tweets) {
     if (!t || t.is_reply || t.retweeted_status || typeof t.id !== "string") continue;
-    if (!/^d+$/.test(t.id) || typeof t.full_text !== "string" || !t.full_text.trim()) continue;
+    if (!/^\d+$/.test(t.id) || typeof t.full_text !== "string" || !t.full_text.trim()) continue;
     posts.set(t.id, { id: t.id, text: t.full_text, createdAt: t.created_at });
   }
   return xItems(source, handle, [...posts.values()], new Date());
