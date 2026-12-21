@@ -151,7 +151,36 @@ async function fetchXAccountViaTwitterApiIo(
   const tweets = json.tweets ?? [];
   const costUsd = tweets.length * 0.00015;
 
-  const items: IngestedRawCandidate[] = tweets.slice(0, 10).map((t) => {
+  return { items: xItems(source, handle, tweets, now), costUsd };
+}
+
+type TimelinePost = { id: string; text: string; url?: string; createdAt?: string };
+
+async function fetchSorsaPage(source: Source, key: string): Promise<IngestedRawCandidate[]> {
+  const handle = source.urlOrHandle.replace(/^@/, "");
+  const res = await fetch("https://api.sorsa.io/v3/user-tweets", {
+    method: "POST",
+    headers: { ApiKey: key, "Content-Type": "application/json" },
+    body: JSON.stringify({ username: handle, with_replies: false }),
+    signal: AbortSignal.timeout(8000),
+    redirect: "error",
+  });
+  if (!res.ok) throw new Error(`Sorsa HTTP ${res.status}`);
+  const data = (await res.json()) as { tweets?: Array<{
+    id?: string; full_text?: string; created_at?: string; is_reply?: boolean; retweeted_status?: unknown;
+  }> };
+  if (!Array.isArray(data?.tweets)) throw new Error("Missing Sorsa tweets array");
+  const posts = new Map<string, TimelinePost>();
+  for (const t of data.tweets) {
+    if (!t || t.is_reply || t.retweeted_status || typeof t.id !== "string") continue;
+    if (!/^d+$/.test(t.id) || typeof t.full_text !== "string" || !t.full_text.trim()) continue;
+    posts.set(t.id, { id: t.id, text: t.full_text, createdAt: t.created_at });
+  }
+  return xItems(source, handle, [...posts.values()], new Date());
+}
+
+function xItems(source: Source, handle: string, tweets: TimelinePost[], now: Date): IngestedRawCandidate[] {
+  return tweets.slice(0, 10).map((t) => {
     const pubDate = t.createdAt ? new Date(t.createdAt) : now;
     const validPub = Number.isNaN(pubDate.getTime()) ? now : pubDate;
     return {
@@ -167,8 +196,6 @@ async function fetchXAccountViaTwitterApiIo(
       ingestLagSec: Math.max(0, Math.round((now.getTime() - validPub.getTime()) / 1000)),
     };
   });
-
-  return { items, costUsd };
 }
 
 /**
@@ -215,8 +242,26 @@ export async function ingestFromSources(
             }
           }
         } else if (source.type === "x_account") {
-          const { items, costUsd } = await fetchXAccountViaTwitterApiIo(source, safety);
-          readCostUsd += costUsd;
+          const key = process.env.SORSA_API_KEY?.trim();
+          let items: IngestedRawCandidate[];
+          if (key) {
+            // Reserve before awaiting so parallel workers share the same per-run limit.
+            const price = Number(process.env.SORSA_REQUEST_USD);
+            const units = Math.ceil(price * 100000);
+            if (!Number.isSafeInteger(units) || units <= 0) {
+              throw new Error("Set a positive SORSA_REQUEST_USD for the read budget");
+            }
+            const next = Math.round(readCostUsd * 100000) + units;
+            const available = Math.floor(safety.dailyReadBudgetUsd * 100000)
+              - Math.ceil(safety.readSpendTodayUsd * 100000);
+            if (!Number.isSafeInteger(available) || next > available) continue;
+            readCostUsd = next / 100000;
+            items = await fetchSorsaPage(source, key);
+          } else {
+            const legacy = await fetchXAccountViaTwitterApiIo(source, safety);
+            readCostUsd += legacy.costUsd;
+            items = legacy.items;
+          }
           for (const item of items) {
             if (!existingExternalIds.has(item.externalId)) {
               candidates.push(item);
