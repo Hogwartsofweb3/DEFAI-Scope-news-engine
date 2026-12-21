@@ -12,11 +12,15 @@ A lean, sub-30s automated crypto, DeFi, and AI news engine built for **@defaisco
   3. `sector-movers` (DeFi / AI Agents 24h rotation)
   4. `tvl-milestone` (DeFiLlama TVL + fees + CoinGecko live price)
 - **`apps/worker`** — 4-stage pipeline:
-  - Stage 1: Multi-source RSS, Binance Announcements, Official Gov, and `twitterapi.io` ingestion.
+  - Stage 1: Multi-source RSS, Binance Announcements, Official Gov, and optional public X timeline ingestion.
   - Stage 2: Zero-cost deterministic CoinGecko `/coins/list` + keyword pre-filter and 6-hour local cosine deduplication.
   - Stage 3: Live CoinGecko + DeFiLlama enrichment and Satori PNG auto-rendering.
   - Stage 4: Tiered LLM drafting (Claude Haiku 4.5 / Gemini 2.5 Flash / DeepSeek V3.2) with **Closed-Loop Style Memory**, Telegram instant-approval alerts, and dual-mode Official X API v2 dispatch (1-click **Publish Now** override or jittered safety dispatch).
 - **`apps/web`** — 5-tab Next.js App Router Terminal (`Queue`, `Live Stream`, `Auto-Graphics Studio`, `Sources & Filters`, `Settings & Safety`).
+
+## Optional X reads
+
+TwitterAPI.io has discontinued service. To use [Sorsa](https://api.sorsa.io/migrate-from-twitterapi-io) in Stage 1, supply a separate worker-side `SORSA_API_KEY` and a positive `SORSA_REQUEST_USD` estimate based on your plan. The old key is never reused. Each poll reads at most one page per enabled X account and keeps up to ten posts. The worker reserves the estimate before each attempt, including failed calls, rounded up to five decimal places. This estimate is local to the worker and can differ from billing. Stage 4 dispatch is unchanged.
 
 ## Quick Start
 
